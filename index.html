@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f4f4ec">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="SoloFit">
+  <meta name="format-detection" content="telephone=no">
+  <meta name="description" content="SoloFit V1.00——生成今日居家训练清单，支持私密链接云同步与本机视频缓存。">
+  <meta name="app-version" content="V1.00">
+  <title>SoloFit · 今天练什么</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Noto+Sans+SC:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <svg class="svg-sprite" aria-hidden="true">
+    <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 10.8 12 3l9 7.8v9.7H15v-6h-6v6H3z"/></symbol>
+    <symbol id="i-library" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></symbol>
+    <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4M17 3v4M3 10h18M8 14h.01M12 14h.01M16 14h.01M8 17h.01M12 17h.01"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M14 6l6 6-6 6"/></symbol>
+    <symbol id="i-back" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+    <symbol id="i-fire" viewBox="0 0 24 24"><path d="M13 2c1 5-4 6-4 10 0 1.5 1 2.5 2 3-1-4 4-5 4-8 3 3 5 6 4 10-1 4-4 5-7 5s-7-2-7-6c0-5 4-8 8-14Z"/></symbol>
+    <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c.5-5 3-7 8-7s7.5 2 8 7"/></symbol>
+    <symbol id="i-video" viewBox="0 0 24 24"><rect x="3" y="5" width="14" height="14" rx="3"/><path d="m17 10 4-2v8l-4-2"/></symbol>
+    <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V3m-5 5 5-5 5 5M4 15v5h16v-5"/></symbol>
+    <symbol id="i-edit" viewBox="0 0 24 24"><path d="m14 5 5 5M4 20l4-1 11-11c1-1 1-2 0-3s-2-1-3 0L5 16z"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 3h6l1 4H8zM6 7l1 14h10l1-14M10 11v6M14 11v6"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+    <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 7v5h-5M4 17v-5h5M6 8a7 7 0 0 1 12-2l2 3M18 16a7 7 0 0 1-12 2l-2-3"/></symbol>
+    <symbol id="i-swap" viewBox="0 0 24 24"><path d="M7 7h13l-3-3M17 17H4l3 3M20 7l-3 3M4 17l3-3"/></symbol>
+    <symbol id="i-up" viewBox="0 0 24 24"><path d="m6 14 6-6 6 6"/></symbol>
+    <symbol id="i-down" viewBox="0 0 24 24"><path d="m6 10 6 6 6-6"/></symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7h.01"/></symbol>
+    <symbol id="i-grip" viewBox="0 0 24 24"><path d="M8 6h.01M16 6h.01M8 12h.01M16 12h.01M8 18h.01M16 18h.01"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="m8 5 11 7-11 7z"/></symbol>
+    <symbol id="i-leaf" viewBox="0 0 24 24"><path d="M20 3C10 3 4 7 4 14c0 4 3 7 7 7 7 0 9-8 9-18Z"/><path d="M3 21c3-6 7-10 13-13"/></symbol>
+  </svg>
+
+  <div class="app-shell">
+    <header class="topbar">
+      <button class="brand" data-nav="home" aria-label="返回今天">
+        <span class="brand-mark"><span></span><span></span></span>
+        <span class="brand-name">SoloFit<small>SOLO TRAINING</small></span>
+      </button>
+      <div class="topbar-actions">
+        <button type="button" class="local-badge" id="cloud-status" aria-label="查看云同步状态"><span class="status-dot"></span><span id="cloud-status-text">仅存在本机</span></button>
+        <button class="icon-btn" id="open-body" aria-label="个人身体数据"><svg><use href="#i-user"/></svg></button>
+      </div>
+    </header>
+
+    <main class="main-content">
+      <section class="view is-active" id="view-home" data-view="home">
+        <div class="home-layout">
+          <div class="home-primary">
+            <div class="home-heading reveal-item">
+              <p class="eyebrow" id="today-date">TODAY · 今日训练</p>
+              <h1>不知道练什么？<br><em>交给今天。</em></h1>
+              <p class="heading-note">选好部位和时间，剩下的我们替你安排。<br>不催促，不跟练，按照自己的节奏来。</p>
+            </div>
+
+            <div class="stats-strip reveal-item">
+              <div class="stat-item">
+                <span class="stat-number" id="streak-count">0</span>
+                <span class="stat-label">连续打卡 <b>天</b></span>
+              </div>
+              <div class="stat-divider"></div>
+              <div class="stat-item">
+                <span class="stat-number" id="total-count">0</span>
+                <span class="stat-label">累计训练 <b>次</b></span>
+              </div>
+              <div class="stat-message"><svg><use href="#i-leaf"/></svg><span id="stat-message">小小开始，也算数。</span></div>
+            </div>
+
+            <section class="latest-plan hidden reveal-item" id="latest-plan">
+              <div><span class="section-kicker">TODAY'S LIST</span><h2>今日清单已备好</h2></div>
+              <button class="text-btn" id="continue-plan">查看清单<svg><use href="#i-arrow"/></svg></button>
+            </section>
+          </div>
+
+          <section class="generator-card reveal-item" aria-labelledby="generator-title">
+            <div class="generator-orbit" aria-hidden="true"><span></span><span></span><span></span></div>
+            <h2 id="generator-title">今天想练哪里？</h2>
+            <div class="region-selector">
+              <div class="body-map-panel">
+                <div class="body-map-layout">
+                  <div class="body-map-visual">
+                    <div class="body-figure-stage">
+                      <div id="body-map-root" class="body-map-react" aria-label="可选择训练部位的人体肌肉示意图"></div>
+                    </div>
+                    <div class="body-map-toolbar">
+                      <div class="body-view-toggle" role="group" aria-label="切换人体示意图正反面">
+                        <button type="button" class="is-active" data-body-view="front" aria-pressed="true">正面</button>
+                        <button type="button" data-body-view="back" aria-pressed="false">背面</button>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="region-grid" id="region-picker" aria-label="训练部位分类"></div>
+                </div>
+              </div>
+            </div>
+            <div class="time-heading"><h3>有多少时间？</h3><span>分钟</span></div>
+            <div class="time-options" id="time-picker">
+              <button data-minutes="10">10</button>
+              <button data-minutes="15">15</button>
+              <button class="is-selected" data-minutes="20">20</button>
+              <button data-minutes="30">30</button>
+              <button data-minutes="custom">自定义</button>
+            </div>
+            <div class="custom-time hidden" id="custom-time-wrap">
+              <input type="number" id="custom-time" min="5" max="120" value="25" inputmode="numeric" aria-label="自定义训练分钟数">
+              <span>分钟</span>
+            </div>
+            <div class="body-summary" id="body-summary"><span>尚未填写身体数据</span><button type="button" id="body-summary-edit">去填写</button></div>
+            <button class="primary-btn generate-btn" id="generate-plan"><span>生成今日训练</span><svg><use href="#i-arrow"/></svg></button>
+            <p class="generator-footnote"><svg><use href="#i-info"/></svg>依据身体数据与近期记录智能安排</p>
+          </section>
+        </div>
+        <div class="home-tip reveal-item"><span>轻提示</span><p>动作不在多，完成比完美更重要。</p><b>KEEP IT LIGHT</b></div>
+      </section>
+
+      <section class="view" id="view-library" data-view="library">
+        <div class="page-heading">
+          <div><p class="eyebrow">MY MOVEMENTS</p><h1>我的动作库</h1><p>动作素材保存在本机，可通过私密链接同步到其他设备。</p></div>
+          <button class="primary-btn compact" id="add-exercise"><svg><use href="#i-plus"/></svg><span>录入动作</span></button>
+        </div>
+        <div class="storage-card" id="storage-card">
+          <div class="storage-icon"><svg><use href="#i-video"/></svg></div>
+          <div class="storage-info"><div><strong>本地素材空间</strong><span id="storage-text">正在计算…</span></div><div class="storage-track"><span id="storage-bar"></span></div></div>
+          <span class="storage-safe">本机缓存 · 私有云端</span>
+        </div>
+        <div class="library-toolbar">
+          <label class="filter-select"><span class="sr-only">按部位分类筛选</span><select id="filter-region"><option value="">全部部位</option></select><svg><use href="#i-down"/></svg></label>
+          <label class="filter-select"><span class="sr-only">按难度筛选</span><select id="filter-difficulty"><option value="">全部难度</option><option>初级</option><option>中级</option><option>高级</option></select><svg><use href="#i-down"/></svg></label>
+          <label class="search-field"><svg><use href="#i-library"/></svg><input id="filter-keyword" type="search" placeholder="搜索动作或具体位置" aria-label="搜索动作或具体锻炼位置"></label>
+        </div>
+        <div class="library-meta"><span id="exercise-count">0 个动作</span><span>每个部位建议至少 5 个动作</span></div>
+        <div id="exercise-list" class="exercise-list"></div>
+        <div class="empty-state" id="library-empty">
+          <div class="empty-illustration" aria-hidden="true"><span class="empty-ring"></span><svg><use href="#i-play"/></svg><i></i><b></b></div>
+          <p class="eyebrow">START YOUR COLLECTION</p>
+          <h2>从第一个动作开始</h2>
+          <p>上传一段视频、GIF 或图片，写下名称与部位。<br>你的专属训练清单，从这里长出来。</p>
+          <button class="primary-btn" id="empty-add"><svg><use href="#i-plus"/></svg>录入第一个动作</button>
+        </div>
+      </section>
+
+      <section class="view" id="view-records" data-view="records">
+        <div class="page-heading records-heading">
+          <div><p class="eyebrow">EVERY MOVE COUNTS</p><h1>坚持有迹可循</h1><p>不必每天突破，只要记得回来看看自己。</p></div>
+          <div class="record-total"><strong id="record-total">0</strong><span>累计训练 / 次</span></div>
+        </div>
+        <div class="records-layout">
+          <section class="calendar-card">
+            <div class="calendar-header"><button class="icon-btn" id="prev-month" aria-label="上个月"><svg><use href="#i-back"/></svg></button><h2 id="calendar-title"></h2><button class="icon-btn" id="next-month" aria-label="下个月"><svg class="flip"><use href="#i-chevron"/></svg></button></div>
+            <div class="weekdays"><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span><span>日</span></div>
+            <div class="calendar-grid" id="calendar-grid"></div>
+            <div class="calendar-legend"><span><i></i>已训练</span><span>每一次都算数</span></div>
+          </section>
+          <section class="record-detail" id="record-detail"></section>
+        </div>
+      </section>
+
+      <section class="view" id="view-plan" data-view="plan">
+        <button class="back-btn" data-nav="home"><svg><use href="#i-back"/></svg>返回今天</button>
+        <div class="plan-heading">
+          <div><p class="eyebrow">YOUR DAILY PLAN</p><h1>今天就练这些</h1><p id="plan-subtitle"></p></div>
+          <div class="intensity-stamp"><span>今日强度</span><strong id="plan-intensity">中</strong><small id="plan-bmi"></small></div>
+        </div>
+        <div class="plan-notice hidden" id="plan-notice"><svg><use href="#i-info"/></svg><span>该部位动作较少，建议补充动作库。</span><button data-nav="library">去补充</button></div>
+        <div class="plan-summary">
+          <div><svg><use href="#i-library"/></svg><span><b id="plan-exercise-total">0</b> 个动作</span></div>
+          <div><svg><use href="#i-clock"/></svg><span>预计 <b id="plan-duration">0</b> 分钟</span></div>
+          <button class="text-btn" id="regenerate-plan"><svg><use href="#i-refresh"/></svg>换一批</button>
+        </div>
+        <div class="plan-list" id="plan-list"></div>
+        <div class="plan-bottom-bar"><p><span>准备好了？</span><small>训练中可点击素材回忆动作</small></p><button class="primary-btn" id="start-workout">开始训练<svg><use href="#i-arrow"/></svg></button></div>
+      </section>
+
+      <section class="view" id="view-workout" data-view="workout">
+        <div class="workout-top">
+          <button class="back-btn" id="exit-workout"><svg><use href="#i-back"/></svg>返回清单</button>
+          <span class="workout-label">TRAINING MODE</span>
+        </div>
+        <div class="workout-heading"><div><p class="eyebrow">ONE BY ONE</p><h1>按自己的节奏</h1></div><div class="progress-number"><strong id="workout-done">0</strong><span id="workout-total">/ 0</span></div></div>
+        <div class="workout-progress"><span id="workout-progress-bar"></span></div>
+        <p class="workout-hint">点击素材回忆动作，完成后自行勾选。系统不计时、不催促。</p>
+        <div class="workout-list" id="workout-list"></div>
+        <div class="workout-actions"><button class="secondary-btn" id="finish-early">提前结束</button><button class="primary-btn hidden" id="finish-workout"><svg><use href="#i-check"/></svg>完成训练</button></div>
+      </section>
+    </main>
+
+    <nav class="bottom-nav" id="bottom-nav" aria-label="主要导航">
+      <button class="is-active" data-nav="home"><svg><use href="#i-home"/></svg><span>训练</span></button>
+      <button data-nav="library"><svg><use href="#i-library"/></svg><span>动作库</span></button>
+      <button data-nav="records"><svg><use href="#i-calendar"/></svg><span>打卡记录</span></button>
+    </nav>
+  </div>
+
+  <dialog class="modal body-modal" id="body-modal">
+    <form id="body-form">
+      <div class="modal-accent"><span>ABOUT YOU</span><svg><use href="#i-user"/></svg></div>
+      <button type="button" class="modal-close icon-btn" data-close="body-modal" aria-label="关闭"><svg><use href="#i-close"/></svg></button>
+      <h2>先认识一下你</h2><p class="modal-intro">身高体重只用于计算训练强度；启用云同步后保存在你的私密工作区。</p>
+      <div class="form-row two-cols">
+        <label class="field"><span>身高 <b>必填</b></span><div class="unit-input"><input id="body-height" type="number" min="100" max="230" step="0.1" placeholder="165" required inputmode="decimal"><em>cm</em></div></label>
+        <label class="field"><span>体重 <b>必填</b></span><div class="unit-input"><input id="body-weight" type="number" min="30" max="250" step="0.1" placeholder="55" required inputmode="decimal"><em>kg</em></div></label>
+      </div>
+      <label class="field"><span>当前运动基础</span><select id="body-level"><option value="初级">初级 · 刚开始运动</option><option value="中级">中级 · 有规律运动</option><option value="高级">高级 · 有长期训练习惯</option></select></label>
+      <div class="bmi-preview" id="bmi-preview"><span>填写后计算今日强度</span></div>
+      <button class="primary-btn full" type="submit">保存身体数据<svg><use href="#i-arrow"/></svg></button>
+    </form>
+  </dialog>
+
+  <dialog class="modal exercise-modal" id="exercise-modal">
+    <form id="exercise-form">
+      <div class="modal-header"><div><p class="eyebrow">NEW MOVEMENT</p><h2 id="exercise-modal-title">录入动作</h2></div><button type="button" class="icon-btn" data-close="exercise-modal" aria-label="关闭"><svg><use href="#i-close"/></svg></button></div>
+      <input type="hidden" id="exercise-id">
+      <label class="video-uploader" id="video-uploader">
+        <input type="file" id="exercise-video" accept="video/*,image/*">
+        <video id="video-preview" class="hidden" muted playsinline></video>
+        <img id="image-preview" class="hidden" alt="动作素材预览">
+        <span class="upload-placeholder" id="upload-placeholder"><span class="upload-icon"><svg><use href="#i-upload"/></svg></span><strong>上传动作素材</strong><small>支持视频、GIF 或静态图片</small></span>
+        <span class="video-change hidden" id="video-change"><svg><use href="#i-video"/></svg>点击更换素材</span>
+      </label>
+      <div class="cover-editor hidden" id="cover-editor">
+        <img id="cover-preview" class="hidden" alt="自定义封面预览">
+        <div class="cover-editor-copy"><strong>自定义封面 <i>选填</i></strong><small id="cover-status">未设置时将自动截取视频画面</small></div>
+        <label class="cover-select">选择图片 / GIF<input type="file" id="exercise-cover" accept="image/*"></label>
+        <button type="button" class="cover-remove hidden" id="remove-cover" aria-label="移除自定义封面"><svg><use href="#i-close"/></svg></button>
+      </div>
+      <div class="form-grid">
+        <label class="field full-span"><span>动作名称 <b>必填</b></span><input id="exercise-name" type="text" maxlength="30" placeholder="例如：俯卧撑" required autocomplete="off"><small class="energy-hint" id="energy-hint">选择素材后自动读取文件名，可手动修改</small></label>
+        <label class="field"><span>身体部位 <b>必填</b></span><select id="exercise-region" required></select></label>
+        <label class="field"><span>动作难度 <b>必填</b></span><select id="exercise-difficulty" required><option value="">请选择</option><option>初级</option><option>中级</option><option>高级</option></select><small class="difficulty-hint" id="difficulty-hint">根据动作名称提供本地建议</small></label>
+        <label class="field full-span"><span>具体锻炼位置 <i>选填</i></span><input id="exercise-muscle" type="text" maxlength="30" placeholder="例如：上胸、大腿前侧"><small>用于动作说明和搜索，不影响训练生成</small></label>
+      </div>
+      <section class="training-params" aria-labelledby="training-params-title">
+        <div class="params-heading"><div><span id="training-params-title">训练参数</span><small id="recommend-reason">根据动作、体重与 BMI 强度估算</small></div><button type="button" id="apply-recommendation">采用建议</button></div>
+        <div class="form-row two-cols params-row">
+          <label class="field"><span>组数</span><div class="unit-input"><input id="exercise-sets" type="number" min="1" max="10" value="3" required inputmode="numeric"><em>组</em></div></label>
+          <label class="field"><span>每组次数</span><div class="unit-input"><input id="exercise-reps" type="number" min="1" max="100" value="12" required inputmode="numeric"><em>次</em></div></label>
+        </div>
+        <button type="button" class="algorithm-link" id="open-algorithm"><svg><use href="#i-info"/></svg>查看计算规则</button>
+      </section>
+      <button class="primary-btn full" type="submit">保存到动作库<svg><use href="#i-check"/></svg></button>
+    </form>
+  </dialog>
+
+  <dialog class="modal media-modal" id="media-preview-modal">
+    <div class="modal-header"><div><p class="eyebrow">MOVEMENT PREVIEW</p><h2 id="media-preview-title">动作预览</h2></div><button type="button" class="icon-btn" data-close="media-preview-modal" aria-label="关闭预览"><svg><use href="#i-close"/></svg></button></div>
+    <div class="media-preview-stage" id="media-preview-stage"></div>
+    <p class="media-preview-meta" id="media-preview-meta"></p>
+  </dialog>
+
+  <dialog class="modal algorithm-modal" id="algorithm-modal">
+    <div class="modal-header"><div><p class="eyebrow">HOW IT WORKS</p><h2>训练参数计算规则</h2></div><button type="button" class="icon-btn" data-close="algorithm-modal" aria-label="关闭规则"><svg><use href="#i-close"/></svg></button></div>
+    <p class="modal-intro">这是内置规则的粗略参考，不会分析上传素材，也不是专业医疗或个性化健身处方。</p>
+    <div class="algorithm-current" id="algorithm-current"></div>
+    <h3>1. 计算 BMI 与强度</h3>
+    <p class="algorithm-formula">BMI = 体重（kg）÷ 身高（m）²</p>
+    <div class="algorithm-table"><div><span>BMI &lt; 18.5</span><b>低强度 · 2 组 · 系数 0.85</b></div><div><span>BMI 18.5～24</span><b>中强度 · 3 组 · 系数 1.00</b></div><div><span>BMI &gt; 24</span><b>高强度 · 4 组 · 系数 1.18</b></div></div>
+    <h3>2. 匹配动作单位耗能</h3>
+    <p class="algorithm-copy">按动作名称匹配内置数据；未匹配时使用默认 3 组 × 12 次。</p>
+    <p class="algorithm-formula">每组次数 =（8 + 体重 × 0.06 + 单位耗能 × 900）× 强度系数</p>
+    <p class="algorithm-copy">结果四舍五入，并限制在 6～30 次。采用建议后仍可手动修改。</p>
+  </dialog>
+
+  <dialog class="modal replace-modal" id="replace-modal">
+    <div class="modal-header"><div><p class="eyebrow">SWAP MOVEMENT</p><h2>替换动作</h2></div><button class="icon-btn" data-close="replace-modal" aria-label="关闭"><svg><use href="#i-close"/></svg></button></div>
+    <p class="modal-intro">选择一个动作，保留当前组数和次数。</p>
+    <div class="replace-list" id="replace-list"></div>
+  </dialog>
+
+  <dialog class="modal cloud-modal" id="cloud-modal">
+    <div class="modal-header"><div><p class="eyebrow">PRIVATE SYNC · V1.00</p><h2>私密云同步</h2></div><button type="button" class="icon-btn" data-close="cloud-modal" aria-label="关闭"><svg><use href="#i-close"/></svg></button></div>
+    <p class="modal-intro">私密链接就是访问凭证，请只保存在信任的设备上。身体数据、动作与打卡记录会加密传输，视频使用私有存储。</p>
+    <div class="cloud-state-card"><strong id="cloud-modal-state">仅存在本机</strong><p id="cloud-detail">当前改动只保存在此浏览器。</p></div>
+    <label class="field hidden" id="cloud-link-field"><span>你的私密链接</span><input id="cloud-private-link" type="text" readonly aria-label="私密链接"></label>
+    <div class="cloud-actions hidden" id="cloud-connected-actions">
+      <button type="button" class="primary-btn" id="cloud-sync-now"><svg><use href="#i-refresh"/></svg>立即同步</button>
+      <button type="button" class="secondary-btn" id="cloud-copy-link">复制私密链接</button>
+      <button type="button" class="cloud-disconnect" id="cloud-disconnect">停用此设备的云同步</button>
+    </div>
+    <div class="cloud-conflict hidden" id="cloud-conflict-panel">
+      <strong>两台设备都有新改动</strong><p>选择保留哪一份，避免静默覆盖训练记录。</p>
+      <div><button type="button" class="secondary-btn" id="cloud-use-remote">采用云端版本</button><button type="button" class="danger-btn" id="cloud-overwrite">用本机覆盖云端</button></div>
+    </div>
+    <details class="cloud-setup" id="cloud-setup-panel">
+      <summary>首次启用云同步</summary>
+      <form id="cloud-setup-form">
+        <label class="field"><span>部署初始化密钥</span><input id="cloud-setup-token" type="password" required autocomplete="off" placeholder="仅本次验证，不会保存"><small>由部署者在 Supabase Edge Function 中设置，不是私密链接。</small></label>
+        <button class="primary-btn full" type="submit" id="cloud-create-workspace">创建私密工作区<svg><use href="#i-arrow"/></svg></button>
+      </form>
+    </details>
+  </dialog>
+
+  <dialog class="modal confirm-modal" id="confirm-modal">
+    <div class="confirm-icon"><svg><use href="#i-info"/></svg></div><h2 id="confirm-title">确认操作</h2><p id="confirm-message"></p>
+    <div class="confirm-actions"><button class="secondary-btn" id="confirm-cancel">取消</button><button class="danger-btn" id="confirm-ok">确认</button></div>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"><svg><use href="#i-check"/></svg><span></span></div>
+  <script src="cloud-config.js"></script>
+  <script src="cloud-sync.bundle.js"></script>
+  <script src="body-map.bundle.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
